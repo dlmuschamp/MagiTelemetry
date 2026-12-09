@@ -16,13 +16,13 @@ multicolor gradient background.
 
 [[file:docs/images/magi-countdown-detail.png]]
 
-A close-up from a second capture shows the timer's =H:MM:SS:CC= layout.
-The client advances the countdown locally between battery-estimate updates,
-with an animated hundredths field for the Evangelion-style presentation.
+A close-up highlights the timer's =H:MM:SS:CC= layout and seven-segment font.
+The client code maintains a local countdown between battery-estimate updates
+and includes a hundredths field for the Evangelion-style presentation.
 These are fresh screenshots of the existing binaries running unchanged,
 with the battery daemon reading this laptop's real battery data. The laptop
 was fully charged with zero reported power draw during capture, so the
-runtime fields show zero while the hundredths field continues animating.
+runtime fields show zero.
 
 * How it works
 
