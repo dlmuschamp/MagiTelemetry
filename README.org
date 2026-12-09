@@ -1,0 +1,67 @@
+#+title: MagiTelemetry
+
+An Evangelion-inspired Linux telemetry project written in C. The goal is to
+turn live hardware statistics into a MAGI-style display while learning C,
+Linux system interfaces, inter-process communication, and graphics programming.
+This is my first C project, with an intentionally hands-on approach rather
+than wrapping existing monitoring commands.
+
+* Running graphics module
+
+[[file:docs/images/magi-battery-display.png]]
+
+The running LVGL/Wayland client renders the battery countdown in orange
+seven-segment digits, inside a black panel with an orange border and a
+multicolor gradient background.
+
+[[file:docs/images/magi-countdown-detail.png]]
+
+A close-up from a second capture shows the timer's =H:MM:SS:CC= layout.
+The client advances the countdown locally between battery-estimate updates,
+with an animated hundredths field for the Evangelion-style presentation.
+These are fresh screenshots of the existing binaries running unchanged,
+with the battery daemon reading this laptop's real battery data. The laptop
+was fully charged with zero reported power draw during capture, so the
+runtime fields show zero while the hundredths field continues animating.
+
+* How it works
+
+- [[file:src/daemons/battery.c][Battery daemon]] reads =energy_now=, =power_now=, and =capacity= from
+  =/sys/class/power_supply/BAT0/=. It samples once per second, averages ten
+  power readings, and estimates remaining runtime from energy and power.
+- [[file:include/magi_ipc.h][POSIX shared memory]] carries battery percentage, estimated seconds, and
+  average power between the daemon and graphics client through =/magi_battery=.
+- [[file:src/client/components/battery/ui_battery.c][Battery UI]] consumes that shared state and uses a local countdown to
+  avoid jumping with every small change in measured power draw.
+- [[file:src/client/ui_styles.c][LVGL styles]] define the colors, gradient, borders, and compiled-in fonts.
+  The client renders in a native Wayland window.
+
+* Status and running
+
+The battery daemon and countdown UI are implemented. CPU and Wi-Fi modules
+are placeholders. Psychograph waveforms, radio-signal visuals, and additional
+hardware panels remain ideas, not completed features. The earlier
+[[file:outlines/Outline.md][project outline]] records the original roadmap.
+
+On a compatible Linux/Wayland system, start the daemon first, allow about
+ten seconds for its initial samples, then launch the client in another terminal:
+
+#+begin_src sh
+./bin/magi_battery_daemon
+# In another terminal:
+./bin/magi_client
+#+end_src
+
+The battery paths are currently specific to =BAT0=. Building from source
+also requires the LVGL tree expected at =src/client/lvgl/=, which is not
+included in this repository, plus the Wayland and xkbcommon development
+libraries. The screenshots above use the existing binaries, not a new build.
+
+* Visual inspiration
+
+- [[https://astromono.wordpress.com/2015/06/04/ui-design-of-evangelion/][UI Design of Evangelion]]
+- [[https://zemnmez.medium.com/why-we-dont-have-uis-like-the-ones-in-neon-genesis-9b6631dc3714][Why we don't have UIs like the ones in Neon Genesis]]
+- [[https://www.pedrofleming.com/neongenesisevangelion][Pedro Fleming's Neon Genesis Evangelion study]]
+
+Reference artwork is kept separately in =refs/Ref_Imgs/= and is not an
+application screenshot.
